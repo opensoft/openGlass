@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  AOSP local manifest overlay for openGlass.
+  Copied into .repo/local_manifests/ by tools/setup.sh, this grafts the
+  openGlass directories into the AOSP source tree so the openglass_cf_*
+  lunch targets can find the board, services, and Device API.
+
+  The openGlass repo itself is mounted at device/opensoft/openglass.
+-->
+<manifest>
+  <remote name="opensoft" fetch="https://github.com/opensoft/" />
+
+  <project name="openGlass"
+           remote="opensoft"
+           path="device/opensoft/openglass"
+           revision="main" />
+</manifest>

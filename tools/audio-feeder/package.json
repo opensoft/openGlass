@@ -1,0 +1,16 @@
+{
+  "name": "@openglass/audio-feeder",
+  "version": "0.1.0",
+  "description": "Feed a multichannel WAV into og.audiod as a virtual capture source (MVP task T0.5).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": { "og-audio-feed": "dist/cli.js" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test dist/test/"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "@types/node": "^20.0.0"
+  }
+}

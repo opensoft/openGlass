@@ -1,0 +1,10 @@
+# The Device API is the platform's load-bearing contract. Changes here get
+# extra scrutiny per CONTRIBUTING.md — they require platform-team review.
+/device-api/                 @opensoft/platform-leads
+
+# System security & enforcement: SELinux policy, the local-only mechanism.
+/system/sepolicy/            @opensoft/platform-leads
+/system/partitions/          @opensoft/platform-leads
+
+# Everything else: general maintainers.
+*                            @opensoft/maintainers

@@ -1,0 +1,38 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  # Fast checks that need no AOSP tree — run on every PR.
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell scripts
+        run: |
+          sudo apt-get update && sudo apt-get install -y shellcheck
+          shellcheck tools/*.sh
+      - name: AIDL sanity (parse all interfaces)
+        run: |
+          # Lightweight parse check; full build happens in the image job.
+          ls device-api/aidl/one/openglass/device/*.aidl
+          ./tools/check-aidl.sh
+      - name: DCO sign-off present
+        run: ./tools/check-dco.sh
+
+  # Heavy job: build the emulator image and boot it. Self-hosted runner with
+  # KVM + disk; gated to main and labeled PRs to control cost.
+  image:
+    if: github.ref == 'refs/heads/main' || contains(github.event.pull_request.labels.*.name, 'build-image')
+    runs-on: [self-hosted, cuttlefish]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup (cached AOSP tree)
+        run: ./tools/setup.sh
+      - name: Build emulator image
+        run: ./tools/build.sh emulator
+      - name: Boot in Cuttlefish + run device-api-cts
+        run: ./tools/ci-boot-and-cts.sh

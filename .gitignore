@@ -1,0 +1,34 @@
+# Build output
+/out/
+/build/
+*.img
+*.o
+*.a
+*.so
+
+# Toolchain / Cuttlefish artifacts
+/.cuttlefish/
+*.zip
+*.tar.gz
+
+# Signing keys — NEVER commit (owner-held, see system-layer.md §7)
+*.pem
+*.pk8
+*.key
+keys/
+
+# Models (large; fetched by tools/setup.sh, must be license-clean)
+*.onnx
+*.tflite
+/models/
+
+# Node / TypeScript (companion lib + reference app)
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Editor / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store

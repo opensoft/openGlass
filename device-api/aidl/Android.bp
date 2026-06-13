@@ -1,0 +1,19 @@
+// openGlass Device API — the stable boundary contract.
+// See docs/architecture/device-api.md and CONTRIBUTING.md (highest-scrutiny dir).
+
+aidl_interface {
+    name: "one.openglass.device",
+    // Multi-language so applications and services can be C++/Rust/Java/Kotlin.
+    backend: {
+        java: { enabled: true },
+        cpp: { enabled: true },
+        ndk: { enabled: true },
+        rust: { enabled: true },
+    },
+    srcs: ["one/openglass/device/*.aidl"],
+    // Unfrozen while the API is pre-1.0 (VERSION = 1.0.0-draft).
+    // Freeze with `m one.openglass.device-freeze-api` at the v1.0.0 tag; after
+    // that, breaking changes require a new major version + deprecation window.
+    unstable: true,
+    owner: "opensoft",
+}

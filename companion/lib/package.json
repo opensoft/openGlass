@@ -1,0 +1,22 @@
+{
+  "name": "@openglass/companion",
+  "version": "0.1.0",
+  "description": "openGlass companion protocol client library — transport-abstracted (TCP loopback, BLE).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test dist/test/",
+    "demo": "npm run build && node dist/examples/loopback-demo.js"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "@types/node": "^20.0.0"
+  },
+  "dependencies": {}
+}
