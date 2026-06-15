@@ -1,0 +1,3 @@
+# openGlass capability/config + privacy properties (prefix match).
+ro.openglass.       u:object_r:og_prop:s0
+persist.openglass.  u:object_r:og_prop:s0

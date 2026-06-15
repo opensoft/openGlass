@@ -16,7 +16,9 @@ PRODUCT_PACKAGES += \
     OpenGlassNoUi
 
 PRODUCT_ARTIFACT_PATH_REQUIREMENT_ALLOWED_LIST += \
-    system/priv-app/OpenGlassNoUi/%
+    system/priv-app/OpenGlassNoUi/% \
+    system/bin/og.audiod \
+    system/etc/init/og.audiod.rc
 
 # --- Boot target: our primary app, not a launcher ------------------------
 # og.safetyd starts/ supervises the designated primary app (IAppManager

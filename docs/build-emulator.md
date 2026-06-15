@@ -70,6 +70,63 @@ out/host/linux-x86/bin/adb shell ps -A \
 - The `OpenGlassNoUi` APK is intentionally allowed through `PRODUCT_ARTIFACT_PATH_REQUIREMENT_ALLOWED_LIST` as the narrow product-specific marker needed to express those overrides.
 - WSL's Microsoft kernel may lack `/dev/vhost-vsock`; `tools/run.sh` passes `--vhost_user_vsock=true` and raises `ulimit -n` before `launch_cvd`.
 
+## Day-to-day builds (incremental & per-module)
+
+The multi-hour run above is the **first clean build** only. After that, AOSP builds
+**incrementally** — Soong/Ninja recompiles just what changed and relinks the image
+(typically minutes; the first T0.2 incremental rebuild was ~5 min). As long as
+`~/aosp/out` is intact, you never repeat the full build for a code change.
+
+```bash
+cd "$HOME/aosp" && source build/envsetup.sh
+lunch openglass_cf_x86_64-trunk_staging-userdebug
+
+# Rebuild the whole image incrementally (after editing any service/app):
+cd "$HOME/projects/openGlass" && ./tools/build.sh emulator
+
+# Or build a single module while iterating (faster):
+cd "$HOME/aosp"
+m og.audiod                 # just the one service binary
+m og.compositord            # etc.
+
+# Run a module's host-side unit tests (no emulator needed):
+atest og.audiod.test        # ogac wire-format + frontend conversion tests
+```
+
+After an incremental build you can re-launch without rebooting everything:
+
+```bash
+adb root && adb remount        # userdebug image
+adb sync system                # push changed /system files
+adb reboot                     # or restart just the service: adb shell stop/start
+```
+
+A **full clean rebuild** is only forced by global changes: wiping `out/`
+(`m clobber`), changing the lunch target, bumping the AOSP tag, or re-syncing the
+tree. A new service (e.g. `og.audiod`) plus its sepolicy is an incremental add —
+the AIDL Rust backend and the new module compile once, then cache.
+
+> SELinux note: sepolicy edits recompile the policy and repack the image but stay
+> incremental. Never switch to permissive to clear a denial — add the specific
+> allow (constitution Art. IV).
+
+## Disk usage & reclaiming space
+
+A built tree (`~/aosp`) is ~300–450 GB: `.repo/` (git mirrors, 100–200 GB), the
+source working tree (~100–150 GB), and `out/` (~100–150 GB). Measure with:
+
+```bash
+du -sh ~/aosp ~/aosp/.repo ~/aosp/out 2>/dev/null
+```
+
+- **Keep `out/`** while actively building — deleting it forces the next build to be
+  a full clean one. It's the biggest safe reclaim, but only when pausing AOSP work.
+- **Don't hand-delete `.repo/`** — `repo sync` needs it; it's a one-way door.
+- **WSL gotcha:** the `ext4.vhdx` grows but never shrinks on its own, so deleting
+  files inside WSL does **not** return space to Windows until you compact it:
+  `wsl --shutdown` then `wsl --manage Ubuntu-24.04 --set-sparse true` (or
+  `diskpart` → `select vdisk` → `compact vdisk`).
+
 ## Re-base caution
 
 The no-UI override list in `system/striplist/Android.mk` is tied to the pinned AOSP version. When bumping AOSP, re-verify the inherited Launcher/SystemUI module names and the final installed file lists. Treat an AOSP bump as its own reviewed change.

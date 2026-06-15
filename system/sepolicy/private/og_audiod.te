@@ -1,0 +1,36 @@
+# og.audiod — microphone capture + audio routing (IAudio).
+# First og.* domain; SELinux is enforcing and no og.* service runs unconfined
+# (constitution Art. IV). This is a first-cut policy: expect a denial-shakeout
+# pass on the first emulator build (see T1.3-HANDOFF.md). Do NOT relax to
+# permissive to get past denials — add the specific allow.
+
+type og_audiod, domain;
+type og_audiod_exec, exec_type, file_type, system_file_type;
+
+# Service-manager label for the IAudio binder service (see service_contexts).
+type og_audiod_service, service_manager_type;
+
+# openGlass capability/config property type (see property_contexts).
+type og_prop, property_type;
+
+# init launches /system/bin/og.audiod and transitions it into this domain.
+init_daemon_domain(og_audiod)
+
+# Serve IAudio over binder; deliver oneway callbacks into subscriber app domains.
+binder_use(og_audiod)
+add_service(og_audiod, og_audiod_service)
+binder_call(og_audiod, appdomain)
+
+# Read ro.openglass.audio.* / privacy properties.
+get_prop(og_audiod, og_prop)
+
+# --- Stage-1 recorded-capture backend (emulator only) -----------------------
+# Listen on loopback TCP 7800 for tools/audio-feeder (adb-forwarded). On hardware
+# boards the mic arrives via the audio HAL and this whole block is removed.
+# NOTE: a system-domain TCP listener may trip a base-policy neverallow; if so,
+# guard this behind an emulator-only build flag rather than weakening the rule.
+allow og_audiod self:tcp_socket {
+    create bind listen accept read write getopt setopt getattr shutdown
+};
+allow og_audiod node:tcp_socket node_bind;
+allow og_audiod port:tcp_socket name_bind;

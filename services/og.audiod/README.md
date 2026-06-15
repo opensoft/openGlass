@@ -30,9 +30,18 @@ enforcement is the SELinux `_local` domain + netfilter backstop (see
 system-layer.md §8); `og.audiod` honors the mode and never opens a network sink
 for capture while it is active.
 
-## Status / TODO (M1)
+## Status (T1.3 — implemented, pending first emulator build)
 
-- [ ] Implement IAudio (subscribe/unsubscribe/speak/LE-audio routing).
-- [ ] Capture backend interface + `recorded` backend (consume `captureStream`).
-- [ ] Low-latency MMAP path; measure against the 20ms budget (answered on hardware, M4).
-- [ ] `hal` and `cf` backends.
+Rust service (`og.audiod`), registers `one.openglass.device.IAudio/default`,
+runs in its own SELinux domain (`system/sepolicy/private/og_audiod.te`). Build &
+verify steps and the expected denial-shakeout are in `T1.3-HANDOFF.md`.
+
+- [x] `IAudio` — `subscribe`/`unsubscribe` with a session registry and per-session
+      conversion; `speak`/`setLeAudioRouting` stubbed (deferred milestone).
+- [x] Capture-backend selection (`ro.openglass.audio.capture`) + `recorded`
+      backend: TCP **server** on loopback 7800, consumes the OGAC `captureStream`.
+- [x] Beamform-to-mono (placeholder) + linear resample frontend; unit-tested
+      (`atest og.audiod.test`).
+- [ ] Low-latency MMAP path; measure against the 20 ms budget (hardware, M4).
+- [ ] `hal` and `cf` backends (currently log-and-idle stubs).
+- [ ] Real beamforming/diarization frontend (replaces the channel-average seam).

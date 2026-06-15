@@ -1,0 +1,2 @@
+# openGlass system-service executables. The dot in the binary name is escaped.
+/system/bin/og\.audiod    u:object_r:og_audiod_exec:s0

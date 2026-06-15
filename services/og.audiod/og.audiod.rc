@@ -1,0 +1,13 @@
+# og.audiod — capture + routing. Long-running; init auto-restarts on crash,
+# which is the platform's assistive self-recovery posture (constitution Art. I).
+#
+# The domain transition (init -> og_audiod) comes from file_contexts labelling
+# /system/bin/og.audiod as og_audiod_exec plus init_daemon_domain(og_audiod);
+# no explicit seclabel is needed here.
+service og_audiod /system/bin/og.audiod
+    class core
+    user audioserver
+    # `audio`: capture/output groups. `inet`: the Stage-1 recorded-capture
+    # backend binds a loopback TCP socket (port 7800) for tools/audio-feeder.
+    # On hardware boards the mic arrives via the HAL and `inet` is dropped.
+    group audio inet

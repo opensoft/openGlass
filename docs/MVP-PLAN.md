@@ -162,5 +162,52 @@ STAGE 2 (hardware, when adapters/GRD arrive):
 2. 20 ms audio budget — answered only on hardware (M4/T4.3); Stage 1 validates pipeline logic, not timing.
 3. BSP source depth and signing-key freedom (H6 — contractual).
 4. Interim adapter fidelity — how much of M4 can G1/Mentra validate vs. needing real DSI (M5)?
-5. Reference ASR model for the MVP captioner (Whisper-tiny/on-device candidate) — needs a license-clean pick for an Apache-2.0 repo; runs host-CPU in Stage 1, real NPU in Stage 2 (T5.3).
+5. ~~Reference ASR model for the MVP captioner~~ **RESOLVED (2026-06-14):** Whisper-tiny (OpenAI, MIT) via `whisper.cpp`, host-CPU in Stage 1, Qualcomm-AI-Hub-optimized Whisper on the AR1 NPU in Stage 2 (T5.3); ASR kept behind a swappable interface. See [decisions/0001-reference-asr-model.md](decisions/0001-reference-asr-model.md).
 6. Cuttlefish fidelity gaps — confirm A/B/OTA and SELinux behave identically enough that Stage 1 green stays green on silicon (M5 re-proof exists for exactly this risk).
+
+## 11. Development methodology: where SDD applies (and where it doesn't)
+
+We use spec-driven development (Spec Kit + OpenSpec), but **not uniformly**. The dividing line is
+the **Device API boundary** — the same boundary that separates platform from product separates
+the two ways we work. Both tracks operate under the project [constitution](../.specify/memory/constitution.md);
+see also [AGENTS.md](../AGENTS.md).
+
+### Below the Device API — system layer: runbook-driven, not Spec Kit
+
+The openGlassOS platform work is **not** run through Spec Kit's generate-and-implement loop. It
+is AOSP integration and configuration, carries deep tacit context (SELinux policy, init,
+partitions, board configs), and has slow build/boot loops that blunt agent-driven iteration. It
+is driven instead by this plan plus task **build-prompts and handoff docs** (the T0.2 runbook is
+the template), with decisions captured as ADRs in `docs/decisions/`.
+
+- **Applies to:** `services/` (`og.compositord`, `og.audiod`, `og.deviced`, `og.connd`,
+  `og.powerd`, `og.updated`, `og.safetyd`), `system/`, `boards/`, `tools/` — i.e. M1 T1.1–T1.3,
+  most of M2, all of M3, and the Stage-2 hardware bring-up.
+
+### The Device API contract itself — spec-first, then OpenSpec
+
+`device-api/` is authored spec-first (AIDL + `protocol/SPEC.md`). While the API is **pre-freeze**
+(now, until v1) it is evolved directly. **Once v1 is frozen** (Stage 1 exit, after T2.6), it is
+never hand-edited: every change goes through an **OpenSpec change proposal** (delta + rationale +
+impact → generate the feats → implement the code delta → archive on merge).
+
+### Above the Device API — application layer: Spec Kit
+
+Everything built **on** the API uses Spec Kit (`constitution → specify → plan → tasks →
+implement`): fast iteration, discrete features, a stable interface to target, and often outside
+developers.
+
+- **Applies to:** reference apps (`apps/captioner`, `apps/safe-mode`), the companion app
+  skeleton (`companion/`), conformance tests (`cts/`), and **all post-MVP product development**.
+- **Pilot:** the reference captioner (**T1.4**) is the first Spec Kit pilot — small, app-layer,
+  low-risk, and it exercises the constitution before the product build depends on the workflow.
+
+### Trigger summary
+
+| Phase | Track |
+|---|---|
+| System layer (M1 T1.1–T1.3, M2 services, M3) | Plan + build-prompts/handoffs + ADRs |
+| Device API, pre-freeze (now → v1) | Spec-first, edited directly |
+| Device API, post-freeze (after T2.6) | **OpenSpec** proposals only |
+| Apps / companion / CTS (T1.4 onward) | **Spec Kit** |
+| Post-MVP product build | **Spec Kit** (default), OpenSpec for API deltas |

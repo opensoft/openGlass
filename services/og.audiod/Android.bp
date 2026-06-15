@@ -1,0 +1,37 @@
+// og.audiod — microphone capture + audio routing service (implements IAudio).
+// First og.* service in the tree; establishes the Rust service pattern.
+
+rust_binary {
+    name: "og.audiod",
+    crate_name: "og_audiod",
+    srcs: ["src/main.rs"],
+    edition: "2021",
+    rustlibs: [
+        "one.openglass.device-rust",
+        "libbinder_rs",
+        "liblogger",
+        "liblog_rust",
+        "librustutils",
+        "libanyhow",
+    ],
+    init_rc: ["og.audiod.rc"],
+    // Installs to /system/bin/og.audiod (see system/sepolicy/private/file_contexts).
+}
+
+rust_test {
+    name: "og.audiod.test",
+    crate_name: "og_audiod",
+    srcs: ["src/main.rs"],
+    edition: "2021",
+    rustlibs: [
+        "one.openglass.device-rust",
+        "libbinder_rs",
+        "liblogger",
+        "liblog_rust",
+        "librustutils",
+        "libanyhow",
+    ],
+    test_suites: ["general-tests"],
+    // Pure-logic unit tests (ogac wire format + frontend conversion). The binder
+    // entry point in main() is not exercised here.
+}

@@ -1,0 +1,2 @@
+# openGlass Device API binder services. Instance name = <descriptor>/<instance>.
+one.openglass.device.IAudio/default u:object_r:og_audiod_service:s0

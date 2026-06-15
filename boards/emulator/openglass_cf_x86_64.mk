@@ -11,6 +11,11 @@ $(call inherit-product, device/google/cuttlefish/vsoc_x86_64/phone/aosp_cf.mk)
 $(call inherit-product, device/opensoft/openglass/system/striplist/strip.mk)
 $(call inherit-product, device/opensoft/openglass/boards/emulator/board-caps.mk)
 
+# openGlass platform service policy. Kept with the overlay so each og.* service
+# is confined under enforcing SELinux from the first emulator build.
+SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += \
+    device/opensoft/openglass/system/sepolicy/private
+
 PRODUCT_NAME := openglass_cf_x86_64
 PRODUCT_DEVICE := vsoc_x86_64
 PRODUCT_MODEL := openGlass (Cuttlefish)
