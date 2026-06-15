@@ -59,7 +59,7 @@ The MVP is built in two stages so that no work waits on hardware that doesn't ha
 
 ### M0 — Foundations (weeks 0–4)
 - T0.1 Stand up repo: build system, CI (Cuttlefish-based), board-config structure, contribution/license files
-- T0.2 Build a stripped AOSP image and boot it in Cuttlefish
+- T0.2 Build a stripped AOSP image and boot it in Cuttlefish — **complete 2026-06-14** (`sys.boot_completed=1`, `ro.openglass.board=emulator`, SELinux enforcing, no Launcher/SystemUI)
 - T0.3 Define Device API v1 AIDL interfaces (write the contract before the code)
 - T0.4 Transport-abstraction layer: Device API + companion protocol over a pluggable transport (TCP loopback for emulation, BLE later)
 - T0.5 Recorded-audio harness: feed multichannel WAV into the audio HAL as a virtual capture source

@@ -9,8 +9,8 @@ WORKDIR="${OPENGLASS_AOSP:-$HOME/aosp}"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 case "$BOARD" in
-  emulator) LUNCH_TARGET="openglass_cf_x86_64-userdebug" ;;
-  ar1-grd)  LUNCH_TARGET="openglass_ar1-userdebug" ;;
+  emulator) LUNCH_TARGET="openglass_cf_x86_64-trunk_staging-userdebug" ;;
+  ar1-grd)  LUNCH_TARGET="openglass_ar1-trunk_staging-userdebug" ;;
   *) echo "unknown board: $BOARD (see boards/)"; exit 1 ;;
 esac
 
@@ -21,7 +21,9 @@ fi
 echo "==> Building board=$BOARD target=$LUNCH_TARGET"
 cd "$WORKDIR"
 # shellcheck disable=SC1091
+set +u
 source build/envsetup.sh
 lunch "$LUNCH_TARGET"
 m -j"$(nproc)"
+set -u
 echo "==> Build complete. Run: ./tools/run.sh"

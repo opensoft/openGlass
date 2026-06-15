@@ -2,7 +2,8 @@
 
 Build, run, and test tooling — Stage 1 is designed to need nothing but a Linux host.
 
-- `setup.sh` — install toolchain + Cuttlefish (placeholder; populated in M0/T0.1).
+- `setup.sh` — install toolchain, the Cuttlefish capability probe, and the pinned AOSP checkout.
+- `install-cuttlefish-capability-probe.sh` — idempotent host fix for `/usr/lib/cuttlefish-common/bin/capability_query.py` and Cuttlefish groups.
 - `build.sh <board>` — build the openGlassOS image for a board (`emulator`, `ar1-grd`, …).
 - `run.sh` — launch the built image in Cuttlefish.
 - `audio-feeder/` — recorded **multichannel** WAV → virtual audio capture source, the mic-array stand-in for Stage 1 (MVP T0.5).

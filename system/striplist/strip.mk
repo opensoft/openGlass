@@ -1,7 +1,7 @@
 # openGlass strip layer — turns an inherited AOSP product into the appliance.
 #
 # Two mechanisms:
-#   1) PRODUCT_PACKAGES_REMOVE — drop packages the inherited product added.
+#   1) OpenGlassNoUi overrides inherited Launcher/SystemUI packages.
 #   2) Boot to our primary app instead of a launcher (no Activity/launcher UX).
 #
 # This file is the *config* form of the strip list documented in
@@ -9,39 +9,25 @@
 # tree is present and built (see docs/build-emulator.md).
 
 # --- Remove phone/consumer surface we don't ship -------------------------
-PRODUCT_PACKAGES_REMOVE += \
-    Launcher3 Launcher3QuickStep \
-    SystemUI \
-    Settings SettingsProvider \
-    Browser2 Jelly \
-    Calendar Contacts Dialer Messaging \
-    QuickSearchBox \
-    LatinIME \
-    Gallery2 \
-    DocumentsUI \
-    PrintSpooler \
-    WallpaperCropper LiveWallpapersPicker
+# AOSP 15 does not consume PRODUCT_PACKAGES_REMOVE. This module uses
+# LOCAL_OVERRIDES_PACKAGES to remove inherited UI packages during product
+# package resolution.
+PRODUCT_PACKAGES += \
+    OpenGlassNoUi
 
-# Telephony: the modem (Stage 2) is data-only — no calls/SMS UI or stack apps.
-PRODUCT_PACKAGES_REMOVE += \
-    Telecom TeleService \
-    CarrierConfig CellBroadcastReceiver
-
-# No third-party app store / installer on the appliance (apps are signed
-# packages in the ogapps partition, managed via IAppManager).
-PRODUCT_PACKAGES_REMOVE += \
-    PackageInstaller
+PRODUCT_ARTIFACT_PATH_REQUIREMENT_ALLOWED_LIST += \
+    system/priv-app/OpenGlassNoUi/%
 
 # --- Boot target: our primary app, not a launcher ------------------------
 # og.safetyd starts/ supervises the designated primary app (IAppManager
 # setPrimary). The home/launcher role is intentionally empty.
-PRODUCT_PROPERTY_OVERRIDES += \
+PRODUCT_SYSTEM_PROPERTIES += \
     ro.openglass.primary_app=one.openglass.captioner \
     persist.openglass.appliance=1
 
 # --- SELinux: enforcing from the first build -----------------------------
 # Policy lives in system/sepolicy; ensure we are never permissive in releases.
-PRODUCT_PROPERTY_OVERRIDES += \
+PRODUCT_SYSTEM_PROPERTIES += \
     ro.openglass.sepolicy=enforcing
 
 # NOTE: exact package names track the inherited AOSP version (android-15.0.0_r1

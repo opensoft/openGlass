@@ -20,6 +20,8 @@ sudo apt-get install -y \
   build-essential zip unzip rsync ccache libssl-dev \
   qemu-kvm bridge-utils # Cuttlefish needs KVM
 
+"$REPO_ROOT/tools/install-cuttlefish-capability-probe.sh"
+
 # --- repo tool -----------------------------------------------------------
 if ! command -v repo >/dev/null 2>&1; then
   echo "==> Installing 'repo'"
@@ -42,5 +44,19 @@ if [ ! -d .repo ]; then
 fi
 echo "==> repo sync (this downloads ~tens of GB; be patient)"
 repo sync -c -j"$(nproc)"
+
+OVERLAY_DIR="$WORKDIR/device/opensoft/openglass"
+if [ "$(realpath "$REPO_ROOT")" != "$(realpath -m "$OVERLAY_DIR")" ]; then
+  echo "==> Refreshing AOSP openGlass overlay from local checkout"
+  mkdir -p "$OVERLAY_DIR"
+  rsync -a --delete \
+    --exclude='.git' \
+    --exclude='.t0.2-logs/' \
+    --exclude='node_modules/' \
+    --exclude='dist/' \
+    --exclude='out/' \
+    --exclude='build/' \
+    "$REPO_ROOT"/ "$OVERLAY_DIR"/
+fi
 
 echo "==> Done. Next: ./tools/build.sh emulator"

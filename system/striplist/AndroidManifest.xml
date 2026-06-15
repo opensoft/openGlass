@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="one.openglass.system.noui">
+    <application
+        android:hasCode="false"
+        android:label="OpenGlass No UI" />
+</manifest>

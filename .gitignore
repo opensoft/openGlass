@@ -8,6 +8,7 @@
 
 # Toolchain / Cuttlefish artifacts
 /.cuttlefish/
+.t0.2-logs/
 *.zip
 *.tar.gz
 

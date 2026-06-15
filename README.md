@@ -40,14 +40,13 @@ Everything **below** the Device API is openGlassOS's job. Everything **above** i
 
 ## Status
 
-Pre-MVP. Active work is **Stage 1 (emulator)** per [docs/MVP-PLAN.md](docs/MVP-PLAN.md) — the platform is being built and proven on Cuttlefish before hardware bring-up. The Device API is not yet frozen; expect breaking changes until v1.
+Pre-MVP. Active work is **Stage 1 (emulator)** per [docs/MVP-PLAN.md](docs/MVP-PLAN.md) — the platform is being built and proven on Cuttlefish before hardware bring-up. T0.2 is green: the emulator image builds, boots with SELinux enforcing, exposes the emulator capability properties, and has no Launcher/SystemUI. The Device API is not yet frozen; expect breaking changes until v1.
 
 ## Getting started
 
 > Stage 1 targets [Cuttlefish](https://source.android.com/docs/devices/cuttlefish) (AOSP virtual device) on a Linux host. No hardware required.
 
 ```bash
-# (placeholder — populated during M0)
 ./tools/setup.sh          # toolchain + Cuttlefish
 ./tools/build.sh emulator # build the openGlassOS image for the emulator board
 ./tools/run.sh            # launch in Cuttlefish

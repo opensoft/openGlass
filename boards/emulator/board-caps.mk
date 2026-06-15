@@ -2,7 +2,7 @@
 # IDevice.getCapabilities(). Mirrors what Cuttlefish can actually provide.
 # (Installed as a system property file read by og.deviced at boot.)
 
-PRODUCT_PROPERTY_OVERRIDES += \
+PRODUCT_SYSTEM_PROPERTIES += \
     ro.openglass.board=emulator \
     ro.openglass.display.count=1 \
     ro.openglass.display.width=640 \
@@ -19,7 +19,7 @@ PRODUCT_PROPERTY_OVERRIDES += \
 # Audio capture backend (see services/og.audiod). The emulator uses the T0.5
 # recorded-capture backend so the pipeline gets true multichannel array audio
 # from tools/audio-feeder (Cuttlefish's own mic is only mono/stereo).
-PRODUCT_PROPERTY_OVERRIDES += \
+PRODUCT_SYSTEM_PROPERTIES += \
     ro.openglass.audio.capture=recorded \
     ro.openglass.audio.capture_port=7800
 

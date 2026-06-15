@@ -5,4 +5,4 @@ PRODUCT_MAKEFILES := \
     $(LOCAL_DIR)/openglass_cf_x86_64.mk
 
 COMMON_LUNCH_CHOICES := \
-    openglass_cf_x86_64-userdebug
+    openglass_cf_x86_64-trunk_staging-userdebug
