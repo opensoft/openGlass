@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   # Fast checks that need no AOSP tree — run on every PR.
   lint:
@@ -23,10 +26,9 @@ jobs:
       - name: DCO sign-off present
         run: ./tools/check-dco.sh
 
-  # Heavy job: build the emulator image and boot it. Self-hosted runner with
-  # KVM + disk; gated to main and labeled PRs to control cost.
+  # Build and boot the emulator on the private KVM runner after changes land.
   image:
-    if: github.ref == 'refs/heads/main' || contains(github.event.pull_request.labels.*.name, 'build-image')
+    if: github.repository == 'opensoft/openGlass' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: [self-hosted, cuttlefish]
     steps:
       - uses: actions/checkout@v4
