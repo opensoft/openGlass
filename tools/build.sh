@@ -6,7 +6,6 @@ set -euo pipefail
 
 BOARD="${1:-emulator}"
 WORKDIR="${OPENGLASS_AOSP:-$HOME/aosp}"
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 case "$BOARD" in
   emulator) LUNCH_TARGET="openglass_cf_x86_64-trunk_staging-userdebug" ;;
@@ -20,8 +19,8 @@ fi
 
 echo "==> Building board=$BOARD target=$LUNCH_TARGET"
 cd "$WORKDIR"
-# shellcheck disable=SC1091
 set +u
+# shellcheck disable=SC1091
 source build/envsetup.sh
 lunch "$LUNCH_TARGET"
 m -j"$(nproc)"

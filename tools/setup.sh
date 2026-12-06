@@ -29,6 +29,8 @@ if ! command -v repo >/dev/null 2>&1; then
   curl -s https://storage.googleapis.com/git-repo-downloads/repo > "$HOME/.bin/repo"
   chmod a+x "$HOME/.bin/repo"
   export PATH="$HOME/.bin:$PATH"
+  # Preserve these variables for expansion when Bash reads the startup file.
+  # shellcheck disable=SC2016
   echo 'export PATH="$HOME/.bin:$PATH"' >> "$HOME/.bashrc"
 fi
 

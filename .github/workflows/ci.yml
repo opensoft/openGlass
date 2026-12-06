@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Shell scripts
         run: |
           sudo apt-get update && sudo apt-get install -y shellcheck
@@ -24,7 +26,11 @@ jobs:
           ls device-api/aidl/one/openglass/device/*.aidl
           ./tools/check-aidl.sh
       - name: DCO sign-off present
-        run: ./tools/check-dco.sh
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: ./tools/check-dco.sh "$BASE_SHA..$HEAD_SHA"
 
   # Build and boot the emulator on the private KVM runner after changes land.
   image:
