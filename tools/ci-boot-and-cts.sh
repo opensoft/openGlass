@@ -12,6 +12,8 @@ trap 'stop_cvd || true' EXIT
 
 echo "==> wait for boot"
 adb wait-for-device
+# The child shell must evaluate the device boot status on every iteration.
+# shellcheck disable=SC2016
 timeout 180 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = "1" ]; do sleep 2; done'
 
 echo "==> Device API present?"
