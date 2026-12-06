@@ -32,9 +32,13 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: ./tools/check-dco.sh "$BASE_SHA..$HEAD_SHA"
 
-  # Build and boot the emulator on the private KVM runner after changes land.
+  # A dedicated KVM runner is required for the optional main-branch image build.
   image:
-    if: github.repository == 'opensoft/openGlass' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: >-
+      github.repository == 'opensoft/openGlass' &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      vars.OPENGLASS_CUTTLEFISH_ENABLED == 'true'
     runs-on: [self-hosted, cuttlefish]
     steps:
       - uses: actions/checkout@v4
